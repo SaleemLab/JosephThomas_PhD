@@ -7,18 +7,19 @@
 %                     which animals / sessions, which areas, which units, which trials, split by any
 %                     trial parameter, behavioural state or unit property, averaged over trials, units,
 %                     sessions or animals. Its output (R.curves, R.samples) is what you fit models to.
-% Run one section at a time (Ctrl+Enter). README_mean_response.md explains everything in more detail, and
-% helpers/mean_response.m lists every option.
+% Run one section at a time (Ctrl+Enter). README.md in this folder explains everything in more detail, and
+% mean_response.m lists every option.
 
 %% Settings
-here = fileparts(mfilename('fullpath'));         % this script's folder
-addpath(fullfile(here, 'helpers'));              % trial_block, cache_blocks, mean_response, ...
+here = fileparts(mfilename('fullpath'));         % this script's folder: allen_fc\MeanResponse
+addpath(here);                                   % cache_blocks, mean_response, plot_mean_response, download_cache
+addpath(fullfile(here, '..', 'helpers'));        % allen_fc\helpers: trial_block and the functions it uses
 data_dir = 'Z:\ibn-vision\DATA\ExternalDatasets\ABI_VisualCoding_Neuropixels\exports_for_joseph';   % read only
 cache_dir = fullfile(userpath, 'allen_fc_cache');   % LOCAL (Documents\MATLAB\allen_fc_cache), not in the repo
 stim_name = 'dot_motion';                        % any stimulus: 'drifting_gratings_75_repeats', 'flashes', ...
 areas = {'VISp', 'LGd'};                         % the areas to cache. Adding one later rebuilds every session
 
-opt = struct();                                  % passed to trial_block (see helpers/trial_block.m)
+opt = struct();                                  % passed to trial_block (see allen_fc\helpers\trial_block.m)
 opt.window = [-0.2 1.8];                         % s from onset (the dots are on for 1 s)
 opt.bin_s = 0.01;                                % 10 ms bins
 opt.smooth_method = 'gaussian';                  % smoothing along time
