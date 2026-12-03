@@ -10,6 +10,7 @@ It builds on the agreed format from `trial_block.m` (see `README.md`) and change
 | `helpers/cache_blocks.m` | runs `trial_block` on every session once and saves the result locally |
 | `helpers/mean_response.m` | selects, splits and averages, then returns the mean curves |
 | `helpers/plot_mean_response.m` | plots the output of `mean_response`, mean ± SEM |
+| `helpers/download_cache.m` | downloads the ready-made cache from the GitHub release, for working without the server |
 
 ## How it works
 
@@ -28,10 +29,43 @@ It builds on the agreed format from `trial_block.m` (see `README.md`) and change
 |---|---|
 | `Z:\ibn-vision\DATA\ExternalDatasets\ABI_VisualCoding_Neuropixels\exports_for_joseph\` | the raw session files. **Read only:** nothing in this code writes there |
 | `Documents\MATLAB\allen_fc_cache\<stimulus>\session_<id>.mat` | the cache (`fullfile(userpath, 'allen_fc_cache')`), local and outside the repo |
+| GitHub release `cache-dot_motion-VISp-LGd-v1` | the same cache as a zip, for anyone without the server (next section) |
 
 The cache now holds `dot_motion` for **VISp and LGd** in all 24 standard sessions (173 MB). The two sessions with nonstandard dot motion (766640955, 767871931) have no `dot_motion` and are skipped.
 
 V1 has units in 22 sessions (1,597 units). LGd has units in only 11 (334 units), and three of those have very few (2, 6 and 9 units). Sessions with no units in an area simply don't contribute to it.
+
+## Working without the server: the release cache
+
+You don't need `Z:` to analyse the data. `mean_response` reads only the cache, and a ready-made cache is attached to the repository's GitHub release **`cache-dot_motion-VISp-LGd-v1`**:
+
+| | |
+|---|---|
+| File | `allen_fc_cache_dot_motion_VISp_LGd.zip` (172 MB) |
+| Contents | `dot_motion/session_<id>.mat` for the 24 standard sessions, VISp and LGd, plus `CACHE_INFO.txt` listing the settings and units per session |
+| Settings | those in `mean_response_examples.m`: window −0.2 to 1.8 s, 10 ms bins, 20 ms Gaussian smoothing, soft-norm (c = 5), state judged over 0–1 s, QC-pass units |
+
+**Getting it from MATLAB.** This downloads the zip, unpacks it into `Documents\MATLAB\allen_fc_cache` and deletes the zip:
+
+```matlab
+addpath(fullfile(here, 'helpers'));        % here = the allen_fc folder
+src = download_cache();                     % returns fullfile(userpath, 'allen_fc_cache', 'dot_motion')
+R = mean_response(src, struct('areas', {{'VISp'}}, 'state', 2), {'Speed_deg_s'});
+```
+
+It does nothing if the cache is already there. Use `download_cache('D:\somewhere')` for another folder, or `download_cache([], struct('force', true))` to download it again.
+
+**Getting it from the browser.** Open the repository on GitHub, then **Releases** → `cache-dot_motion-VISp-LGd-v1`, download the zip, and either unzip it into your cache folder yourself or let MATLAB do it:
+
+```matlab
+src = download_cache([], struct('zip_file', 'C:\Users\me\Downloads\allen_fc_cache_dot_motion_VISp_LGd.zip'));
+```
+
+After that, use `src` in every recipe below. Skip section 1 of `mean_response_examples.m` and run the others as they are; `cache_dir` there is the same default folder.
+
+**What you can't do without the raw files.** You can't add an area (e.g. LP), a stimulus (e.g. gratings) or different settings. Those need `cache_blocks` and the `session_<id>.mat` files. If you get the raw files later, `cache_blocks` recognises the downloaded files (same settings, same areas) and skips them.
+
+**Making a new release** (for whoever has the server). Build the cache with `cache_blocks`, then zip `dot_motion\` and `CACHE_INFO.txt` from the cache folder. Create a GitHub release with a new tag (e.g. `cache-dot_motion-VISp-LGd-LP-v2`) and attach the zip. Then pass the new names to `download_cache` with `struct('tag', ..., 'asset', ...)`, or change its defaults. The repository is public, so anyone can download the release.
 
 ## Setting up
 

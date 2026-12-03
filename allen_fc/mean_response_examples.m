@@ -30,6 +30,8 @@ opt.qc_only = true;                              % only units passing Allen's qu
 % Changing any of these makes cache_blocks rebuild every session (the cache remembers the settings).
 
 %% 1. Cache every session (once). VISp + LGd for all sessions: ~7 min and ~170 MB
+% No access to the server (Z:)? Skip cache_blocks and download the same cache from the GitHub release:
+%   download_cache(cache_dir);
 cache_blocks(data_dir, cache_dir, stim_name, areas, opt);
 % just two sessions, to try things out:  cache_blocks(data_dir, cache_dir, stim_name, areas, opt, [779839471 781842082])
 src = fullfile(cache_dir, stim_name);            % the folder mean_response reads
